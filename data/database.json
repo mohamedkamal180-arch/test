@@ -1,0 +1,1137 @@
+{
+  "users": [
+    {
+      "username": "host",
+      "pass": "1234",
+      "role": "host",
+      "name": "علي حمد النابت",
+      "name_en": "Ali H. Al-Nabit",
+      "profile": {
+        "name": "علي حمد النابت",
+        "dept": "إدارة السلامة والصحة المهنية",
+        "section": "قسم سياسات السلامة والصحة المهنية",
+        "mobile": "55707779",
+        "email": "AHHNABIT@mol.gov.qa"
+      }
+    },
+    {
+      "username": "manager",
+      "pass": "1234",
+      "role": "admin",
+      "name": "م. عبدالعزيز الدوسري",
+      "name_en": "Eng. Abdulaziz Al-Dosari"
+    },
+    {
+      "username": "security",
+      "pass": "1234",
+      "role": "security",
+      "name": "مشغّل مواقف — شركة الأمن",
+      "name_en": "Parking operator — Security"
+    }
+  ],
+  "requests": [
+    {
+      "id": "PR-2026-0003",
+      "createdAt": 1784529707363,
+      "status": "reserved",
+      "ownerUsername": "host",
+      "host": {
+        "name": "خالد عبدالله السليطي",
+        "dept": "إدارة الشؤون المالية والإدارية",
+        "section": "قسم الخدمات الإدارية",
+        "mobile": "66778899",
+        "email": "kas@mol.gov.qa"
+      },
+      "visitors": [
+        "د. نورة الأنصاري",
+        "أ. محمد سيف"
+      ],
+      "entity": "جامعة قطر",
+      "purpose": "ورشة عمل تستمر ليوم كامل",
+      "location": "قاعة الورش - الدور الأول",
+      "category": "regular",
+      "custom": {},
+      "date": "2026-07-22",
+      "from": "08:00",
+      "to": "16:00",
+      "plates": [
+        "331290",
+        "447821"
+      ],
+      "reasons": {
+        "fullday": true
+      },
+      "pledge": true,
+      "spots": [
+        "V01",
+        "V02"
+      ],
+      "spot": "V01",
+      "endorser": "م. عبدالعزيز الدوسري",
+      "endorsedAt": 1784531507363,
+      "reserver": "مشغّل مواقف — شركة الأمن",
+      "reservedAt": 1784539157088,
+      "rejectNote": null,
+      "arrivedAt": null,
+      "releasedAt": null,
+      "log": [
+        {
+          "w": "تم تقديم الطلب من الموظف المستضيف (خالد عبدالله السليطي) إلى قسم الخدمات الإدارية",
+          "t": 1784529707363,
+          "type": "done"
+        },
+        {
+          "w": "اعتمده م. عبدالعزيز الدوسري وحُوّل إلى شركة الأمن لحجز الموقف",
+          "t": 1784531507363,
+          "type": "done"
+        },
+        {
+          "w": "حجز وتخصيص الموقف V01، V02 بواسطة مشغّل مواقف — شركة الأمن",
+          "t": 1784539157088,
+          "type": "done"
+        }
+      ],
+      "qrPermits": [
+        "v2.eyJpZCI6IlBSLTIwMjYtMDAwMyIsInBsYXRlIjoiMzMxMjkwIiwic3BvdCI6IlYwMSIsImZyb20iOjE3ODQ3MDU0MDAwMDAsInRvIjoxNzg0NzM3ODAwMDAwLCJ2IjoxfQ.fSmjhKeP6RcQwuZFMKU3aedOKnZVGixlACi1hqkB-_o",
+        "v2.eyJpZCI6IlBSLTIwMjYtMDAwMyIsInBsYXRlIjoiNDQ3ODIxIiwic3BvdCI6IlYwMiIsImZyb20iOjE3ODQ3MDU0MDAwMDAsInRvIjoxNzg0NzM3ODAwMDAwLCJ2IjoxfQ.uv5_Bv4AHZAaupKv-rBC5C3r6qUqLi2r7NHtU524Z44"
+      ],
+      "gate": [
+        {
+          "in": null,
+          "out": null
+        },
+        {
+          "in": null,
+          "out": null
+        }
+      ]
+    },
+    {
+      "id": "PR-2026-0002",
+      "createdAt": 1784526107363,
+      "status": "completed",
+      "ownerUsername": "host",
+      "host": {
+        "name": "منى راشد الكواري",
+        "dept": "إدارة الموارد البشرية",
+        "section": "قسم التوظيف",
+        "mobile": "33445566",
+        "email": "mrk@mol.gov.qa"
+      },
+      "visitors": [
+        "المهندس فهد المري"
+      ],
+      "entity": "هيئة الأشغال العامة",
+      "purpose": "استلام معدات فحص",
+      "location": "البوابة الرئيسية",
+      "category": "regular",
+      "custom": {},
+      "date": "2026-07-18",
+      "from": "09:00",
+      "to": "13:00",
+      "plates": [
+        "205511"
+      ],
+      "reasons": {
+        "heavy": true,
+        "gov": true
+      },
+      "pledge": true,
+      "spots": [],
+      "spot": null,
+      "endorser": "م. عبدالعزيز الدوسري",
+      "endorsedAt": 1784527907363,
+      "reserver": "مشغّل مواقف — شركة الأمن",
+      "reservedAt": 1784529707363,
+      "rejectNote": null,
+      "arrivedAt": null,
+      "releasedAt": 1784533607367,
+      "log": [
+        {
+          "w": "تم تقديم الطلب من الموظف المستضيف (منى راشد الكواري) إلى قسم الخدمات الإدارية",
+          "t": 1784526107363,
+          "type": "done"
+        },
+        {
+          "w": "اعتمده م. عبدالعزيز الدوسري وحُوّل إلى شركة الأمن لحجز الموقف",
+          "t": 1784527907363,
+          "type": "done"
+        },
+        {
+          "w": "حجزت شركة الأمن الموقف V03 وأُصدر التصريح",
+          "t": 1784529707363,
+          "type": "done"
+        },
+        {
+          "w": "إلغاء تلقائي وتحرير للموقف لعدم حضور الزائر وتجاوز المهلة المسموحة (30 دقيقة)",
+          "t": 1784533607367,
+          "type": "bad"
+        }
+      ],
+      "gate": [
+        {
+          "in": null,
+          "out": null,
+          "noShow": true
+        }
+      ]
+    },
+    {
+      "id": "PR-2026-0001",
+      "createdAt": 1784522507362,
+      "status": "submitted",
+      "ownerUsername": "host",
+      "host": {
+        "name": "علي حمد النابت",
+        "dept": "إدارة السلامة والصحة المهنية",
+        "section": "قسم سياسات السلامة والصحة المهنية",
+        "mobile": "55707779",
+        "email": "AHHNABIT@mol.gov.qa"
+      },
+      "visitors": [
+        "د. حسن علي قاسم",
+        "السيد سالم العبدالله"
+      ],
+      "entity": "الهلال الأحمر القطري",
+      "purpose": "حضور اجتماع بالدور 29",
+      "location": "الدور 29",
+      "category": "vip",
+      "custom": {},
+      "date": "2026-07-20",
+      "from": "10:00",
+      "to": "11:00",
+      "plates": [
+        "164043",
+        "797864"
+      ],
+      "reasons": {
+        "vip": true
+      },
+      "pledge": true,
+      "spots": [],
+      "spot": null,
+      "endorser": null,
+      "endorsedAt": null,
+      "reserver": null,
+      "reservedAt": null,
+      "rejectNote": null,
+      "arrivedAt": null,
+      "releasedAt": null,
+      "log": [
+        {
+          "w": "تم تقديم الطلب من الموظف المستضيف (علي حمد النابت) إلى قسم الخدمات الإدارية",
+          "t": 1784522507362,
+          "type": "done"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "lang": "ar",
+    "orgName": "مواقف الزوار",
+    "orgSub": "وزارة العمل · دولة قطر",
+    "approvalTerm": "الاعتماد",
+    "approvalActor": "قسم الخدمات الإدارية",
+    "reservationTerm": "حجز الموقف",
+    "reservationActor": "شركة الأمن",
+    "roleAdminName": "رئيس قسم الخدمات الإدارية",
+    "roleSecurityName": "شركة الأمن (المواقف)",
+    "adminPerson": "م. عبدالعزيز الدوسري",
+    "securityPerson": "مشغّل مواقف — شركة الأمن",
+    "notifyEmail": true,
+    "notifySMS": true,
+    "logo": "data:image/png;base64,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",
+    "reqFields": {
+      "mobile": true,
+      "dept": true,
+      "section": false,
+      "email": true,
+      "entity": true,
+      "purpose": true,
+      "plate": false,
+      "maxCapacity": 10
+    },
+    "parkLocEnabled": true,
+    "parkLocReq": false,
+    "parkLocLbl": "",
+    "parkLocDef": "",
+    "parkLocOpts": "",
+    "customFields": [],
+    "oosSpots": [],
+    "recurring": [
+      {
+        "plate": "331290",
+        "name": "د. نورة الأنصاري",
+        "mobile": "66778899",
+        "entity": "جامعة قطر",
+        "count": 1,
+        "lastAt": 1784539157088
+      },
+      {
+        "plate": "447821",
+        "name": "أ. محمد سيف",
+        "mobile": "66778899",
+        "entity": "جامعة قطر",
+        "count": 1,
+        "lastAt": 1784539157088
+      }
+    ],
+    "autoRelease": false,
+    "noShowGrace": 30,
+    "spotZones": {},
+    "autoSendPermit": true,
+    "encrypt": false,
+    "permitShow": {
+      "visitor": true,
+      "entity": true,
+      "date": true,
+      "time": true,
+      "plate": true,
+      "host": true,
+      "purpose": false,
+      "spot": true,
+      "location": true,
+      "status": true
+    },
+    "spotGroups": [
+      {
+        "prefix": "V",
+        "from": 1,
+        "to": 14
+      }
+    ],
+    "orgNameEn": ""
+  },
+  "auditLogs": [
+    {
+      "id": "Amrt3zgru7f",
+      "at": 1784544945834,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول النظام عبر رمز آمن"
+    },
+    {
+      "id": "Amrt3xvvvw2",
+      "at": 1784544872107,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt3xn4gkf",
+      "at": 1784544860752,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt3qdzjhz",
+      "at": 1784544522319,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt3q5jgoj",
+      "at": 1784544511372,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt3q2cof8",
+      "at": 1784544507240,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt3puso99",
+      "at": 1784544497448,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt3n0ei72",
+      "at": 1784544364746,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt3mwymyr",
+      "at": 1784544360286,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt3mo8zrd",
+      "at": 1784544348995,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt3ltajby",
+      "at": 1784544308875,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt3lpiays",
+      "at": 1784544303970,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "settings",
+      "reqId": "",
+      "detail": "تحديث إعدادات النظام الإدارية"
+    },
+    {
+      "id": "Amrt3kvpy3i",
+      "at": 1784544265366,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt3kf36jj",
+      "at": 1784544243810,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt3e2aaf5",
+      "at": 1784543947282,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt324uy2c",
+      "at": 1784543390746,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0v24j2s",
+      "at": 1784539701379,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0v22avo",
+      "at": 1784539701298,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0v2289s",
+      "at": 1784539701296,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0uu1fyr",
+      "at": 1784539690899,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0urcp24",
+      "at": 1784539687417,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0u0p63v",
+      "at": 1784539652874,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0tzzdhi",
+      "at": 1784539651945,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0tvi05q",
+      "at": 1784539646136,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0tusgfi",
+      "at": 1784539645216,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0kil4a4",
+      "at": 1784539209496,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0ki6b7t",
+      "at": 1784539208963,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0kgyk3v",
+      "at": 1784539207388,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0kbe0q7",
+      "at": 1784539200168,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0kao5ui",
+      "at": 1784539199237,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0k28umr",
+      "at": 1784539188318,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0je5die",
+      "at": 1784539157089,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "reserved",
+      "reqId": "PR-2026-0003",
+      "detail": "تخصيص الموقف وحفظ الحجز"
+    },
+    {
+      "id": "Amrt0ileywf",
+      "at": 1784539119850,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0gmvxwv",
+      "at": 1784539028445,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0glteu7",
+      "at": 1784539027058,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0gi73zl",
+      "at": 1784539022367,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0ghhz3l",
+      "at": 1784539021463,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0gf36ce",
+      "at": 1784539018338,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0ge7e27",
+      "at": 1784539017194,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0gd50uw",
+      "at": 1784539015812,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0gccd7x",
+      "at": 1784539014781,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0fwmk4d",
+      "at": 1784538994412,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0fvxlhv",
+      "at": 1784538993513,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0fv0hu1",
+      "at": 1784538992321,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0ftn4hj",
+      "at": 1784538990544,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0fryy11",
+      "at": 1784538988378,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0fne07x",
+      "at": 1784538982440,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0fmcnd4",
+      "at": 1784538981096,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0f6vw0p",
+      "at": 1784538961052,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0f65uil",
+      "at": 1784538960114,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0f4z90p",
+      "at": 1784538958581,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0f3z3lt",
+      "at": 1784538957279,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0f2s1wo",
+      "at": 1784538955729,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0f11x9f",
+      "at": 1784538953493,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0ezgn4e",
+      "at": 1784538951431,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0cuh95r",
+      "at": 1784538851661,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0cqries",
+      "at": 1784538846846,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0c0wwqp",
+      "at": 1784538813344,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "settings",
+      "reqId": "",
+      "detail": "تحديث إعدادات النظام الإدارية"
+    },
+    {
+      "id": "Amrt0bkcyrc",
+      "at": 1784538791890,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0bgumoq",
+      "at": 1784538787342,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt0bfk6yu",
+      "at": 1784538785670,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt0acz4wj",
+      "at": 1784538735664,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrt0ac6w1z",
+      "at": 1784538734648,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt092dt4a",
+      "at": 1784538675281,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrt08z3rnk",
+      "at": 1784538671031,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrt08ozl4s",
+      "at": 1784538657921,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrszpco8jm",
+      "at": 1784537755496,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrszpbl90s",
+      "at": 1784537754093,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrszpaetq3",
+      "at": 1784537752565,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrszp2r49f",
+      "at": 1784537742640,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrszp1piup",
+      "at": 1784537741286,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrszoyp633",
+      "at": 1784537737386,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrszoxkigm",
+      "at": 1784537735922,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrszowhtlw",
+      "at": 1784537734529,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrszco1jec",
+      "at": 1784537163703,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrszc2m9ym",
+      "at": 1784537135938,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrszbyd78d",
+      "at": 1784537130427,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrszbw0dcp",
+      "at": 1784537127373,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrszbvmtkk",
+      "at": 1784537126885,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrsz4phsdb",
+      "at": 1784536792336,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrsxpgxbty",
+      "at": 1784534401775,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrsxpg45uy",
+      "at": 1784534400725,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrsxh7q25c",
+      "at": 1784534016602,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrsxh6iq0p",
+      "at": 1784534015042,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrsxc7l8e4",
+      "at": 1784533783148,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    },
+    {
+      "id": "Amrsxc3l4cb",
+      "at": 1784533777960,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrsx8fyfnr",
+      "at": 1784533607367,
+      "who": "النظام التلقائي (No-Show)",
+      "whoRole": "admin",
+      "action": "released",
+      "reqId": "PR-2026-0002",
+      "detail": "إلغاء تلقائي للحجز رقم PR-2026-0002 لعدم الحضور وإخلاء الموقف"
+    },
+    {
+      "id": "Amrsx3idp1c",
+      "at": 1784533377229,
+      "who": "مشغّل مواقف — شركة الأمن",
+      "whoRole": "security",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: security"
+    },
+    {
+      "id": "Amrsx3f9b7n",
+      "at": 1784533373183,
+      "who": "م. عبدالعزيز الدوسري",
+      "whoRole": "admin",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: admin"
+    },
+    {
+      "id": "Amrsx32kuap",
+      "at": 1784533356750,
+      "who": "علي حمد النابت",
+      "whoRole": "host",
+      "action": "login",
+      "reqId": "",
+      "detail": "دخول سريع في وضع التطوير — الدور: host"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "Nmrt0je5e9ce",
+      "reqId": "PR-2026-0003",
+      "at": 1784539157090,
+      "read": false,
+      "kind": "reserved",
+      "title": "تم حجز الموقف — PR-2026-0003",
+      "body": "تم حجز الموقف V01، V02 للزيارة بتاريخ 2026-07-22 08:00–16:00 وإصدار التصريح. يُرجى إبراز التصريح عند البوابة.",
+      "to": {
+        "name": "خالد عبدالله السليطي",
+        "email": "kas@mol.gov.qa",
+        "phone": "66778899"
+      },
+      "channels": [
+        "email",
+        "sms"
+      ]
+    }
+  ]
+}

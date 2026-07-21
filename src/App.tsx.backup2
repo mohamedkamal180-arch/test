@@ -1,0 +1,1221 @@
+import React from 'react';
+import { api } from './lib/api';
+import { t } from './lib/i18n';
+import { VisitorRequest, Settings, User, AuditLog, Notification } from './types';
+
+// Import sub-components
+import { SettingsPanel } from './components/SettingsPanel';
+import { Dashboard } from './components/Dashboard';
+import { ParkingMap } from './components/ParkingMap';
+import { SecurityGate } from './components/SecurityGate';
+import { RequestForm } from './components/RequestForm';
+import { RequestHistory } from './components/RequestHistory';
+import { Approvals } from './components/Approvals';
+import { Reports } from './components/Reports';
+import { PermitCard } from './components/PermitCard';
+import { Profile } from './components/Profile';
+
+// Import Lucide icons
+import { 
+  LayoutDashboard, 
+  PlusCircle, 
+  ClipboardList, 
+  CheckSquare, 
+  Map, 
+  ShieldAlert, 
+  BarChart3, 
+  Settings as SettingsIcon, 
+  UserCircle,
+  LogOut,
+  Bell,
+  Sun,
+  Moon,
+  Globe,
+  Lock,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+  Share2,
+  Printer,
+  Calendar,
+  Copy,
+  Archive,
+  Trash2,
+  Check,
+  Plus,
+  Shield,
+  Clock
+} from 'lucide-react';
+
+export default function App() {
+  const [lang, setLang] = React.useState<'ar' | 'en'>('ar');
+  const isAr = lang === 'ar';
+
+  // Authentication states
+  const [user, setUser] = React.useState<User | null>(null);
+  const [authMode, setAuthMode] = React.useState<'open' | 'password'>('password');
+  const [isAuthLoading, setIsAuthLoading] = React.useState<boolean>(true);
+  const [isRegistering, setIsRegistering] = React.useState<boolean>(false);
+
+  const [loginUsername, setLoginUsername] = React.useState<string>('host');
+  const [loginPassword, setLoginPassword] = React.useState<string>('host123');
+  const [loginError, setLoginError] = React.useState<string>('');
+
+  // Self-Registration States
+  const [regUsername, setRegUsername] = React.useState<string>('');
+  const [regPassword, setRegPassword] = React.useState<string>('');
+  const [regName, setRegName] = React.useState<string>('');
+  const [regDept, setRegDept] = React.useState<string>('إدارة السلامة والصحة المهنية');
+  const [regEmail, setRegEmail] = React.useState<string>('');
+  const [regMobile, setRegMobile] = React.useState<string>('');
+  const [regError, setRegError] = React.useState<string>('');
+  const [regSuccess, setRegSuccess] = React.useState<boolean>(false);
+
+  const [visitorPermitId, setVisitorPermitId] = React.useState<string>('');
+  const [visitorPermitRequest, setVisitorPermitRequest] = React.useState<VisitorRequest | null>(null);
+
+  // Core Data States
+  const [requests, setRequests] = React.useState<VisitorRequest[]>([]);
+  const [settings, setSettings] = React.useState<Settings>({
+    orgName: 'وزارة العمل - دولة قطر',
+    orgNameEn: 'Ministry of Labour - State of Qatar',
+    logoUrl: '/logo.svg',
+    approvalActor: 'المدير المعني',
+    reservationActor: 'مكتب الأمن والسلامة',
+    approvalTerm: 'اعتماد',
+    reservationTerm: 'تخصيص موقف',
+    autoRelease: true,
+    oosSpots: [],
+    customFields: []
+  });
+  const [logs, setLogs] = React.useState<AuditLog[]>([]);
+  const [notifications, setNotifications] = React.useState<Notification[]>([]);
+  const [userList, setUserList] = React.useState<User[]>([]);
+
+  // Navigation state
+  const [activeView, setActiveView] = React.useState<string>('dashboard');
+  const [selectedRequestId, setSelectedRequestId] = React.useState<string | null>(null);
+  
+  // Loading indicators
+  const [isLoading, setIsLoading] = React.useState<boolean>(false);
+
+  // Settings Edit fields
+  const [newOrgName, setNewOrgName] = React.useState<string>('');
+  const [newOrgNameEn, setNewOrgNameEn] = React.useState<string>('');
+  const [newApprovalActor, setNewApprovalActor] = React.useState<string>('');
+  const [newReservationActor, setNewReservationActor] = React.useState<string>('');
+
+  // Fetch all core system data from Express Backend
+  const refreshData = async () => {
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const allRequests = await api.getRequests(user.role, user.username);
+      setRequests(allRequests);
+
+      const sysSettings = await api.getSettings();
+      setSettings(sysSettings);
+      setNewOrgName(sysSettings.orgName || '');
+      setNewOrgNameEn(sysSettings.orgNameEn || '');
+      setNewApprovalActor(sysSettings.approvalActor || '');
+      setNewReservationActor(sysSettings.reservationActor || '');
+
+      if (user.role === 'admin') {
+        const sysLogs = await api.getAuditLogs();
+        setLogs(sysLogs);
+        const sysUsers = await api.getAccounts();
+        setUserList(sysUsers);
+      }
+
+      const sysNotifs = await api.getNotifications();
+      setNotifications(sysNotifs);
+    } catch (e: any) {
+      console.error('Failed to pull system database updates:', e);
+      if (e.message?.includes('Unauthorized') || e.message?.includes('401') || e.message?.includes('403') || e.message?.includes('token')) {
+        localStorage.removeItem('gov_parking_token');
+        setUser(null);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Run initial updates and session check on boot
+  React.useEffect(() => {
+    const initApp = async () => {
+      setIsAuthLoading(true);
+      try {
+        const { mode } = await api.getAuthMode();
+        setAuthMode(mode);
+
+        const token = localStorage.getItem('gov_parking_token');
+        if (token) {
+          const restoredUser = await api.me();
+          setUser(restoredUser);
+        }
+      } catch (err) {
+        console.error('Session restoration failed:', err);
+        localStorage.removeItem('gov_parking_token');
+      } finally {
+        setIsAuthLoading(false);
+      }
+    };
+
+    initApp();
+  }, []);
+
+  // Set periodic polling loop for authenticated users
+  React.useEffect(() => {
+    if (user) {
+      refreshData();
+      const interval = setInterval(refreshData, 10000);
+      return () => clearInterval(interval);
+    }
+  }, [user]);
+
+  const handleDemoLogin = async (username: string, pass: string) => {
+    setLoginUsername(username);
+    setLoginPassword(pass);
+    setLoginError('');
+    try {
+      const loggedUser = await api.login(username, pass);
+      if (loggedUser) {
+        setUser(loggedUser);
+        if (loggedUser.role === 'security') {
+          setActiveView('gate');
+        } else {
+          setActiveView('dashboard');
+        }
+      } else {
+        setLoginError(isAr ? 'فشل تسجيل الدخول. يرجى التحقق من بياناتك.' : 'Login failed. Check credentials.');
+      }
+    } catch (e: any) {
+      setLoginError(isAr ? 'حدث خطأ في الاتصال بالخادم. حاول لاحقاً.' : 'Server connection failed.');
+    }
+  };
+  const handleLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setLoginError('');
+    try {
+      const loggedUser = await api.login(loginUsername, loginPassword);
+      if (loggedUser) {
+        setUser(loggedUser);
+        if (loggedUser.role === 'security') {
+          setActiveView('gate');
+        } else {
+          setActiveView('dashboard');
+        }
+      } else {
+        setLoginError(isAr ? 'بيانات الدخول غير صحيحة' : 'Invalid credentials');
+      }
+    } catch (err: any) {
+      setLoginError(err.message || 'Login connection failed');
+    }
+  };
+
+  // Handle Passwordless Dev Login
+  const handleDevLogin = async (role: 'host' | 'admin' | 'security') => {
+    setLoginError('');
+    try {
+      const loggedUser = await api.devLogin(role);
+      if (loggedUser) {
+        setUser(loggedUser);
+        if (loggedUser.role === 'security') {
+          setActiveView('gate');
+        } else {
+          setActiveView('dashboard');
+        }
+      }
+    } catch (err: any) {
+      setLoginError(err.message || 'Dev login failed');
+    }
+  };
+
+  // Handle Host Self-Registration
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRegError('');
+    setRegSuccess(false);
+    
+    if (!regUsername || !regPassword || !regName || !regEmail || !regMobile) {
+      setRegError(isAr ? 'الرجاء ملء جميع الحقول المطلوبة' : 'Please fill all required fields');
+      return;
+    }
+
+    try {
+      const profile = {
+        name: regName,
+        dept: regDept,
+        section: 'مستضيف',
+        email: regEmail,
+        mobile: regMobile
+      };
+      const newUser = await api.register(regUsername, regPassword, regName, profile);
+      if (newUser) {
+        setUser(newUser);
+        setActiveView('dashboard');
+      }
+    } catch (err: any) {
+      setRegError(err.message || 'Registration failed');
+    }
+  };
+
+  // Handle direct demo logins for user evaluation convenience
+  const handleQuickLogin = async (roleKey: 'host' | 'admin' | 'security') => {
+    const u = roleKey;
+    const p = roleKey === 'admin' ? 'admin123' : (roleKey === 'security' ? 'sec123' : 'host123');
+    setLoginUsername(u);
+    setLoginPassword(p);
+    try {
+      const loggedUser = await api.login(u, p);
+      if (loggedUser) {
+        setUser(loggedUser);
+        if (roleKey === 'security') {
+          setActiveView('gate');
+        } else {
+          setActiveView('dashboard');
+        }
+      }
+    } catch (err) {
+      console.error('Demo login failed', err);
+    }
+  };
+
+  // Visitor permit search overlay
+  const handleVisitorPermitSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVisitorPermitRequest(null);
+    const found = requests.find(r => r.id === visitorPermitId.trim().toUpperCase());
+    if (found) {
+      setVisitorPermitRequest(found);
+    } else {
+      alert(isAr ? 'لم يتم العثور على تصريح بهذا الرقم' : 'No reservation permit found with this ID');
+    }
+  };
+
+  // Handles request approvals actions (Stage 1 / Stage 2)
+  const handleAction = async (id: string, action: 'endorse' | 'reject' | 'allocate' | 'delete', spots?: string[]) => {
+    try {
+      const actorName = user?.name || user?.username || 'Admin';
+      const actorRole = user?.role || 'admin';
+
+      if (action === 'endorse') {
+        await api.decideRequest(id, 'endorse', { actorName, actorRole });
+      } else if (action === 'reject') {
+        const reason = window.prompt(isAr ? 'أدخل سبب الرفض:' : 'Enter rejection reason:') || '';
+        await api.decideRequest(id, 'reject', { note: reason, actorName, actorRole });
+      } else if (action === 'allocate') {
+        if (!spots || !spots.length) {
+          alert(isAr ? 'يرجى تحديد المواقف أولاً' : 'Please allocate spots first');
+          return;
+        }
+        await api.decideRequest(id, 'allocate', { spots, actorName, actorRole });
+      } else if (action === 'delete') {
+        await api.deleteRequest(id, actorName, actorRole);
+      }
+      setSelectedRequestId(null);
+      await refreshData();
+    } catch (e: any) {
+      alert(e.message || 'Action failed');
+    }
+  };
+
+  // Gate Check-in & Checkout recordings
+  const handleArchiveRequest = async (id: string, archived: boolean) => {
+    try {
+      const actorName = user?.name || user?.username || 'Admin';
+      const actorRole = user?.role || 'admin';
+      await api.archiveRequest(id, archived, actorName, actorRole);
+      setSelectedRequestId(null);
+      await refreshData();
+      alert(isAr ? 'تم تغيير حالة الأرشفة بنجاح' : 'Archive state updated successfully');
+    } catch (e: any) {
+      alert(e.message || 'Archive failed');
+    }
+  };
+
+  const handleGateAction = async (id: string, action: 'gate_in' | 'gate_out', index: number) => {
+    try {
+      const actorName = user?.name || user?.username || 'Security';
+      const actorRole = user?.role || 'security';
+      await api.decideRequest(id, action === 'gate_in' ? 'gate_in' : 'gate_out', {
+        actorName,
+        actorRole,
+        index
+      });
+      await refreshData();
+    } catch (err: any) {
+      alert(err.message || 'Gate log recording failed');
+    }
+  };
+
+  // Save Settings modifications
+  const handleSaveSettings = async (partial: Partial<Settings>) => {
+    try {
+      const actorName = user?.name || user?.username || 'Admin';
+      const actorRole = user?.role || 'admin';
+      await api.updateSettings(partial, actorName, actorRole);
+      await refreshData();
+    } catch (e: any) {
+      alert(e.message || 'Failed to update settings');
+    }
+  };
+
+  const handleUpdateGlobalSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await handleSaveSettings({
+      orgName: newOrgName,
+      orgNameEn: newOrgNameEn,
+      approvalActor: newApprovalActor,
+      reservationActor: newReservationActor
+    });
+    alert(isAr ? 'تم حفظ الإعدادات العامة بنجاح' : 'Global configurations saved successfully');
+  };
+
+  // Add Dynamic Custom field
+  const handleAddCustomField = async (field: any) => {
+    const list = [...(settings.customFields || []), field];
+    await handleSaveSettings({ customFields: list });
+  };
+
+  // Remove Dynamic Custom field
+  const handleRemoveCustomField = async (id: string) => {
+    const list = (settings.customFields || []).filter(c => c.id !== id);
+    await handleSaveSettings({ customFields: list });
+  };
+
+  // Add Dynamic Spot configuration
+  const handleAddSpotGroup = async (prefix: string, from: number, to: number) => {
+    const list = [...(settings.spotGroups || []), { prefix, from, to }];
+    await handleSaveSettings({ spotGroups: list });
+  };
+
+  // Remove Dynamic Spot configuration
+  const handleRemoveSpotGroup = async (idx: number) => {
+    const list = (settings.spotGroups || []).filter((_, i) => i !== idx);
+    await handleSaveSettings({ spotGroups: list });
+  };
+
+  // Auto Allocate waiting requests
+  
+// ==========================================
+  // Render
+  // ==========================================
+
+  if (isAuthLoading) {
+    return <div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="animate-spin w-8 h-8 border-4 border-[#8A1538] border-t-transparent rounded-full" /></div>;
+  }
+
+  // 1. Unauthenticated Login View
+  if (!user && !visitorPermitRequest) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8" style={{ direction: isAr ? 'rtl' : 'ltr' }}>
+        <div className="sm:mx-auto sm:w-full sm:max-w-md">
+           <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+             <div className="mb-6 flex justify-center">
+               <div className="w-16 h-16 bg-[#8A1538] rounded-full flex items-center justify-center">
+                 <ShieldAlert className="w-8 h-8 text-white" />
+               </div>
+             </div>
+             <h2 className="text-center text-xl font-bold text-gray-900 mb-6">{isAr ? 'نظام المواقف' : 'Parking System'}</h2>
+             
+             {loginError && <div className="mb-4 text-red-600 text-sm font-bold text-center">{loginError}</div>}
+             
+             <div className="space-y-4">
+               <input type="text" value={loginUsername} onChange={e => setLoginUsername(e.target.value)} className="w-full border rounded-xl p-3 text-sm focus:border-[#8A1538] outline-none" placeholder={isAr ? 'اسم المستخدم' : 'Username'} />
+               <input type="password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} className="w-full border rounded-xl p-3 text-sm focus:border-[#8A1538] outline-none" placeholder={isAr ? 'كلمة المرور' : 'Password'} />
+               <button onClick={handleLogin} className="w-full bg-[#8A1538] hover:bg-[#5e0a24] text-white p-3 rounded-xl font-bold transition">{isAr ? 'تسجيل الدخول' : 'Login'}</button>
+             </div>
+
+             <div className="mt-6 flex flex-col gap-2">
+                <button onClick={() => handleDemoLogin('host', 'host123')} className="w-full bg-gray-100 text-gray-700 p-2 rounded-xl text-sm hover:bg-gray-200 transition">Demo Host</button>
+                <button onClick={() => handleDemoLogin('admin', 'admin123')} className="w-full bg-gray-100 text-gray-700 p-2 rounded-xl text-sm hover:bg-gray-200 transition">Demo Admin</button>
+                <button onClick={() => handleDemoLogin('security', 'sec123')} className="w-full bg-gray-100 text-gray-700 p-2 rounded-xl text-sm hover:bg-gray-200 transition">Demo Security</button>
+             </div>
+           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Authenticated Main Layout
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] flex" style={{ direction: isAr ? 'rtl' : 'ltr' }}>
+      
+      {/* Sidebar */}
+      <div className="w-64 bg-[#700B2B] text-white flex flex-col flex-shrink-0 shadow-lg z-10">
+        <div className="p-6 border-b border-[#5e0a24]">
+          <h1 className="font-bold text-lg">{settings.orgName}</h1>
+          <div className="text-xs text-pink-200 mt-1">{user?.name}</div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto py-6 space-y-2 px-3">
+          <button onClick={() => setActiveView('dashboard')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'dashboard' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'لوحة القيادة' : 'Dashboard'}</button>
+          
+          {user?.role === 'host' && (
+            <button onClick={() => setActiveView('new')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'new' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'طلب جديد' : 'New Request'}</button>
+          )}
+
+          {user?.role === 'admin' && (
+            <button onClick={() => setActiveView('approvals')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'approvals' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'الاعتمادات' : 'Approvals'}</button>
+          )}
+
+          {user?.role === 'security' && (
+            <button onClick={() => setActiveView('gate')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'gate' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'بوابة الأمن' : 'Security Gate'}</button>
+          )}
+
+          <button onClick={() => setActiveView('map')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'map' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'خريطة المواقف' : 'Parking Map'}</button>
+          
+          {user?.role === 'admin' && (
+            <button onClick={() => setActiveView('reports')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'reports' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'التقارير' : 'Reports'}</button>
+          )}
+
+          {user?.role === 'admin' && (
+            <button onClick={() => setActiveView('settings')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'settings' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'الإعدادات' : 'Settings'}</button>
+          )}
+
+          <button onClick={() => setActiveView('profile')} className={`w-full text-start px-4 py-3 rounded-xl transition ${activeView === 'profile' ? 'bg-white/10 font-bold' : 'hover:bg-white/5'}`}>{isAr ? 'ملفي الشخصي' : 'Profile'}</button>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 overflow-y-auto relative">
+        <div className="p-8">
+          {activeView === 'dashboard' && (
+            <Dashboard 
+              requests={requests}
+              settings={settings}
+              role={user?.role || 'public'}
+              lang={lang}
+              onUpdateSettings={handleSaveSettings}
+              onSelectRequest={setSelectedRequestId}
+              
+              spotGroups={settings.spotGroups || []}
+            />
+          )}
+
+          {activeView === 'new' && (
+            <RequestForm 
+              settings={settings}
+              profile={user}
+              lang={lang}
+              onSubmit={async (data) => {
+                await api.createRequest(data);
+                refreshData();
+                setActiveView('dashboard');
+              }}
+              onNavigate={setActiveView}
+              spotGroups={settings.spotGroups || []}
+            />
+          )}
+
+          {activeView === 'gate' && (
+            <SecurityGate 
+              requests={requests}
+              settings={settings}
+              lang={lang}
+              onSelectRequest={setSelectedRequestId}
+              onGateAction={handleGateAction}
+              spotGroups={settings.spotGroups || []}
+            />
+          )}
+
+          {activeView === 'approvals' && (
+            <Approvals 
+              requests={requests}
+              settings={settings}
+              role={user?.role || 'public'}
+              lang={lang}
+              onSelectRequest={setSelectedRequestId}
+              onAction={handleAction}
+            />
+          )}
+
+          {activeView === 'map' && (
+            <ParkingMap 
+              requests={requests}
+              settings={settings}
+              lang={lang}
+              onSelectRequest={setSelectedRequestId}
+              
+            />
+          )}
+
+          {activeView === 'reports' && (
+            <Reports 
+              requests={requests}
+              logs={logs}
+              settings={settings}
+              lang={lang}
+            />
+          )}
+
+          {activeView === 'settings' && (
+            <SettingsPanel 
+              settings={settings}
+              lang={lang}
+              users={userList}
+              onUpdate={handleUpdateGlobalSettings}
+            />
+          )}
+
+          {activeView === 'profile' && (
+            <Profile 
+              profile={user}
+              lang={lang}
+              onUpdate={async () => refreshData()}
+              onLogout={() => {
+                localStorage.removeItem('gov_parking_token');
+                setUser(null);
+              }}
+            />
+          )}
+        </div>
+
+        {/* Modal for Request Inspector */}
+        {selectedRequestId && (() => {
+          const currentInspectRequest = requests.find(r => r.id === selectedRequestId);
+          if (!currentInspectRequest) return null;
+          
+  const handleAddToCalendar = (req: VisitorRequest) => {
+          const title = `زيارة - ${req.entity}`;
+          const description = `موقف محجوز: ${req.spots.join(', ') || req.spot || '—'}. مستضيف: ${req.host.name}`;
+          const location = req.location || 'مبنى الوزارة';
+          
+          const dateStr = req.date.replace(/-/g, ''); // YYYYMMDD
+          const start = `${dateStr}T${req.from.replace(/:/g, '')}00`;
+          const end = `${dateStr}T${req.to.replace(/:/g, '')}00`;
+
+          const icsContent = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//MOL Qatar//Visitor Parking//AR',
+            'BEGIN:VEVENT',
+            `UID:${req.id}-${Date.now()}@mol.gov.qa`,
+            `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+            `DTSTART:${start}`,
+            `DTEND:${end}`,
+            `SUMMARY:${title}`,
+            `DESCRIPTION:${description}`,
+            `LOCATION:${location}`,
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ].join('\r\n');
+
+          const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8;' });
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.setAttribute('download', `visit_permit_${req.id}.ics`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        };
+
+        const handleShare = (req: VisitorRequest, idx?: number) => {
+          const isSingle = typeof idx === 'number';
+          const name = isSingle ? (req.visitors[idx!] || req.visitors[0]) : req.visitors.join('، ');
+          const plate = isSingle ? (req.plates[idx!] || req.plates[0]) : req.plates.join('، ');
+          const spot = isSingle ? (req.spots[idx!] || req.spots[0] || req.spot) : req.spots.join('، ');
+          
+          const text = `*تصريح موقف زوار رسمي* 🚗\nالجهة: ${req.entity}\nالمستفيد: ${name}\nرقم المركبة: ${plate}\nالموقف المخصص: ${spot}\nالتاريخ: ${req.date} (${req.from} - ${req.to})\nالموقع: ${req.location || 'مبنى الوزارة'}\nرابط التصريح: ${window.location.origin}/?permit=${req.id}`;
+
+          navigator.clipboard.writeText(text).then(() => {
+            alert(isAr ? 'تم نسخ بيانات المشاركة بنجاح!' : 'Share text copied to clipboard!');
+          }).catch(() => {
+            alert(isAr ? 'فشل نسخ بيانات المشاركة' : 'Failed to copy share text');
+          });
+        };
+
+        const handlePrint = (req: VisitorRequest, idx: number) => {
+          window.print();
+        };
+
+        return (
+          <div className="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div 
+              className="bg-[#FAF9F6] rounded-[24px] border border-[#E8D9BB] shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden" 
+              style={{ direction: isAr ? 'rtl' : 'ltr' }}
+            >
+              {/* Maroon Header */}
+              <div className="bg-[#50061C] text-white px-6 py-4 flex items-center justify-between border-b border-[#400414] shadow-md">
+                {/* Close Button on left */}
+                <button 
+                  onClick={() => setSelectedRequestId(null)}
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-sm cursor-pointer transition"
+                >
+                  ✕
+                </button>
+                
+                {/* Status Badge in middle */}
+                <div className="flex-1 flex justify-center">
+                  {getStatusBadge(currentInspectRequest.status)}
+                </div>
+
+                {/* Request ID on right */}
+                <span className="font-bold text-lg font-sans text-white tracking-wide">
+                  {currentInspectRequest.id}
+                </span>
+              </div>
+
+              {/* Scrollable Body */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                
+                {((currentInspectRequest.status === 'reserved' || currentInspectRequest.status === 'completed') || user?.role !== 'host') ? (
+                  <>
+                    {/* 1. Permit Card Representation */}
+                    <div className="flex flex-col items-center justify-center bg-white border border-[#E8D9BB]/50 rounded-[22px] p-5 shadow-sm space-y-4">
+                      <div className="w-full overflow-x-auto py-2 flex justify-center">
+                        <div className="min-w-[720px]">
+                          <PermitCard 
+                            request={currentInspectRequest} 
+                            settings={settings}
+                            pairingIndex={inspectPairingIndex}
+                            lang={lang} 
+                          />
+                        </div>
+                      </div>
+                      
+                      {/* Vehicle Switcher Tabs */}
+                      {currentInspectRequest.plates.length > 1 && (
+                        <div className="flex items-center justify-center gap-2 flex-wrap bg-gray-50 p-1.5 rounded-xl border border-gray-100 w-full max-w-lg">
+                          {currentInspectRequest.plates.map((p, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => setInspectPairingIndex(idx)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${inspectPairingIndex === idx ? 'bg-[#8A1538] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'}`}
+                            >
+                              🚗 {currentInspectRequest.visitors[idx] || (isAr ? 'زائر' : 'Visitor')} ({p})
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 2. Multiple Permits Section */}
+                    <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-4">
+                      <h3 className="font-bold text-sm text-[#8A1538] border-b border-gray-100 pb-2 flex items-center gap-2">
+                        🎫 {isAr ? 'تصاريح متعددة - أرسل تصريح كل مركبة لصاحبها' : 'Multiple Permits - Send each vehicle permit to owner'}
+                      </h3>
+                      
+                      <div className="space-y-3">
+                        {currentInspectRequest.plates.map((plate, idx) => {
+                          const visitorName = currentInspectRequest.visitors[idx] || currentInspectRequest.visitors[0] || '—';
+                          const spot = currentInspectRequest.spots[idx] || currentInspectRequest.spot || '—';
+                          return (
+                            <div key={idx} className="bg-gray-50/50 border border-gray-100 hover:border-[#8A1538]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition duration-150">
+                              <div className="flex items-center gap-3">
+                                <span className="w-7 h-7 rounded-full bg-[#8A1538] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 font-sans">
+                                  {idx + 1}
+                                </span>
+                                <div>
+                                  <div className="font-bold text-gray-900 text-sm">{visitorName}</div>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <div className="bg-white border border-gray-300 rounded-md px-2 py-0.5 font-mono text-xs font-bold shadow-xs text-gray-800">
+                                      {plate}
+                                    </div>
+                                    <span className="bg-pink-50 text-[#8A1538] border border-pink-100/80 rounded-md px-2 py-0.5 text-xs font-bold font-sans">
+                                      {spot}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <div className="flex items-center gap-2 justify-end">
+                                <button
+                                  onClick={() => handleShare(currentInspectRequest, idx)}
+                                  className="flex items-center gap-1 bg-white hover:bg-[#8A1538]/5 border border-gray-200 text-gray-700 hover:text-[#8A1538] hover:border-[#8A1538]/40 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer"
+                                >
+                                  <Share2 className="w-3.5 h-3.5" />
+                                  <span>{isAr ? 'مشاركة' : 'Share'}</span>
+                                </button>
+                                <button
+                                  onClick={() => handlePrint(currentInspectRequest, idx)}
+                                  className="flex items-center gap-1 bg-white hover:bg-slate-50 border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer"
+                                >
+                                  <Printer className="w-3.5 h-3.5" />
+                                  <span>{isAr ? 'طباعة / PDF' : 'Print / PDF'}</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 pt-2">
+                        <button
+                          onClick={() => handleShare(currentInspectRequest)}
+                          className="flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 border border-gray-200 text-gray-700 py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer"
+                        >
+                          <Share2 className="w-4 h-4 text-[#8A1538]" />
+                          <span>{isAr ? 'مشاركة الكل' : 'Share All'}</span>
+                        </button>
+                        <button
+                          onClick={() => window.print()}
+                          className="flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 border border-gray-200 text-gray-700 py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer"
+                        >
+                          <Printer className="w-4 h-4 text-[#8A1538]" />
+                          <span>{isAr ? 'طباعة الكل' : 'Print All'}</span>
+                        </button>
+                        <button
+                          onClick={() => handleAddToCalendar(currentInspectRequest)}
+                          className="flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 border border-gray-200 text-gray-700 py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer"
+                        >
+                          <Calendar className="w-4 h-4 text-[#8A1538]" />
+                          <span>{isAr ? 'أضف إلى التقويم' : 'Add to Calendar'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center bg-white border border-gray-200 rounded-[22px] p-10 text-center space-y-4 shadow-sm">
+                    <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+                      <Clock className="w-8 h-8" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900">
+                        {isAr ? 'التصريح غير متاح بعد' : 'Permit Not Available Yet'}
+                      </h3>
+                      <p className="text-sm text-gray-500 mt-1 max-w-sm mx-auto">
+                        {isAr 
+                          ? 'لا يمكنك رؤية أو طباعة أو مشاركة التصريح حتى يتم اعتماد الطلب وتخصيص الموقف للزيارة.' 
+                          : 'You cannot view, print, or share the permit until the request is approved and a parking spot is assigned.'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Progress / Path Workflow Stepper */}
+                <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-4">
+                  <h3 className="font-bold text-sm text-[#8A1538] border-b border-gray-100 pb-2 flex items-center gap-2">
+                    🧭 {isAr ? 'مسار الطلب والاعتمادات' : 'Request Flow & Approvals'}
+                  </h3>
+                  
+                  <div className="relative py-4">
+                    <div className="absolute top-1/2 left-4 right-4 sm:left-12 sm:right-12 h-0.5 bg-gray-200 -translate-y-1/2 z-0" />
+                    <div 
+                      className="absolute top-1/2 left-4 sm:left-12 h-0.5 bg-emerald-500 -translate-y-1/2 z-0 transition-all duration-300"
+                      style={{
+                        width: currentInspectRequest.status === 'reserved' 
+                          ? '100%' 
+                          : currentInspectRequest.status === 'endorsed' 
+                            ? '50%' 
+                            : '0%'
+                      }}
+                    />
+
+                    <div className="relative grid grid-cols-3 gap-2 z-10">
+                      <div className="flex flex-col items-center text-center">
+                        <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs border-2 border-white shadow-md">
+                          <Check className="w-4 h-4" />
+                        </div>
+                        <span className="text-[11px] font-bold text-gray-800 mt-2">{isAr ? 'تقديم الموظف' : 'Submitted'}</span>
+                        <span className="text-[9.5px] text-emerald-600 font-medium mt-0.5">{isAr ? 'مستضيف' : 'Host'}</span>
+                      </div>
+
+                      <div className="flex flex-col items-center text-center">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 border-white shadow-md transition-all duration-300 ${['endorsed', 'reserved'].includes(currentInspectRequest.status) ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
+                          {['endorsed', 'reserved'].includes(currentInspectRequest.status) ? <Check className="w-4 h-4" /> : '2'}
+                        </div>
+                        <span className="text-[11px] font-bold text-gray-800 mt-2">
+                          {isAr ? 'الاعتماد (إدارة النظم والمعلومات)' : 'Endorsed (IT Dept)'}
+                        </span>
+                        <span className="text-[9.5px] text-gray-500 mt-0.5">
+                          {['endorsed', 'reserved'].includes(currentInspectRequest.status) ? (isAr ? 'تم الاعتماد' : 'Approved') : (isAr ? 'قيد الانتظار' : 'Pending')}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col items-center text-center">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 border-white shadow-md transition-all duration-300 ${currentInspectRequest.status === 'reserved' ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
+                          {currentInspectRequest.status === 'reserved' ? <Check className="w-4 h-4" /> : '3'}
+                        </div>
+                        <span className="text-[11px] font-bold text-gray-800 mt-2">
+                          {isAr ? 'حجز الموقف وإصدار التصريح' : 'Stall Reserved & Issued'}
+                        </span>
+                        <span className="text-[9.5px] text-gray-500 mt-0.5">
+                          {currentInspectRequest.status === 'reserved' ? (isAr ? 'تم حجز الموقف' : 'Stall Allocated') : (isAr ? 'بانتظار الحجز' : 'Awaiting Stall')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="text-center text-[11px] text-gray-500 bg-gray-50 py-1.5 rounded-lg border border-gray-100 font-medium">
+                    {isAr ? 'تم عبر المستضيف وإصدار التصريح بنجاح' : 'Processed successfully via Host & Safety Officer'}
+                  </div>
+                </div>
+
+                {/* 4. Host Employee Card */}
+                <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-4">
+                  <h3 className="font-bold text-sm text-[#8A1538] border-b border-gray-100 pb-2 flex items-center gap-2">
+                    👤 {isAr ? 'الموظف المستضيف' : 'Host Employee Details'}
+                  </h3>
+                  
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الاسم' : 'Name'}</span>
+                      <span className="font-bold text-gray-800">{currentInspectRequest.host.name}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الإدارة' : 'Department'}</span>
+                      <span className="font-bold text-gray-800">{currentInspectRequest.host.dept}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'القسم' : 'Section'}</span>
+                      <span className="font-bold text-gray-800">{currentInspectRequest.host.section || 'إدارة النظم والمعلومات'}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الجوال' : 'Mobile'}</span>
+                      <span className="font-bold text-gray-800 font-sans">{currentInspectRequest.host.mobile}</span>
+                    </div>
+                    <div className="col-span-2 space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'البريد الإلكتروني' : 'Email'}</span>
+                      <span className="font-bold text-gray-800 font-sans break-all">{currentInspectRequest.host.email}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. Visitor & Visit Details Card */}
+                <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-4">
+                  <h3 className="font-bold text-sm text-[#8A1538] border-b border-gray-100 pb-2 flex items-center gap-2">
+                    🏢 {isAr ? 'الزائر والزيارة' : 'Visitor & Visit Details'}
+                  </h3>
+                  
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="col-span-2 space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الزوار' : 'Visitors'}</span>
+                      <span className="font-bold text-gray-800">{currentInspectRequest.visitors.join('، ')}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الجهة' : 'Entity'}</span>
+                      <span className="font-bold text-gray-800">{currentInspectRequest.entity}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'فئة الزائر' : 'Visitor Category'}</span>
+                      <span className="inline-flex bg-amber-50 text-[#8A1538] border border-amber-200/50 rounded-lg px-2.5 py-1 text-xs font-bold">
+                        {currentInspectRequest.category === 'vip' 
+                          ? (isAr ? 'كبار الشخصيات VIP' : 'VIP') 
+                          : currentInspectRequest.category === 'senior'
+                            ? (isAr ? 'الإدارة العليا' : 'Senior Management')
+                            : (isAr ? 'زائر رسمي' : 'Official Visitor')}
+                      </span>
+                    </div>
+                    <div className="col-span-2 space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الغرض من الزيارة' : 'Purpose'}</span>
+                      <p className="text-xs text-gray-600 bg-gray-50 p-2.5 rounded-xl border border-gray-100 leading-relaxed text-right">
+                        {currentInspectRequest.purpose || '—'}
+                      </p>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'التاريخ' : 'Date'}</span>
+                      <span className="font-bold text-gray-800 font-sans">{currentInspectRequest.date}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الوقت' : 'Time'}</span>
+                      <span className="font-bold text-gray-800 font-sans">{currentInspectRequest.from} – {currentInspectRequest.to}</span>
+                    </div>
+                    <div className="col-span-2 space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'المركبات' : 'Vehicles'}</span>
+                      <span className="font-bold text-gray-800 font-sans">{currentInspectRequest.plates.join('، ')}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs text-gray-400 block">{isAr ? 'الأسباب' : 'Duration Mode'}</span>
+                      <span className="font-bold text-gray-800 text-xs">
+                        {currentInspectRequest.reasons?.fullday ? (isAr ? 'يوم كامل' : 'Full Day') : (isAr ? 'زيارة قصيرة' : 'Short Visit')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 6. Gate / Stall Management */}
+                {currentInspectRequest.status === 'reserved' && (
+                  <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-4">
+                    <h3 className="font-bold text-sm text-[#8A1538] border-b border-gray-100 pb-2 flex items-center gap-2">
+                      🛡️ {isAr ? 'إدارة الموقف' : 'Stall Management & Gate Actions'}
+                    </h3>
+                    
+                    <div className="space-y-3">
+                      <div className="text-xs font-semibold text-gray-600 block bg-pink-50/50 p-2.5 rounded-xl border border-pink-100 text-right">
+                        📍 {isAr ? `المواقف المحجوزة: ${currentInspectRequest.spots.join('، ') || currentInspectRequest.spot}` : `Reserved Stalls: ${currentInspectRequest.spots.join(', ') || currentInspectRequest.spot}`}
+                      </div>
+                      
+                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-gray-700">
+                            🚗 {isAr ? `المركبة الحالية: ${currentInspectRequest.plates[inspectPairingIndex] || currentInspectRequest.plates[0]}` : `Active Plate: ${currentInspectRequest.plates[inspectPairingIndex] || currentInspectRequest.plates[0]}`}
+                          </span>
+                          <span className="text-[10px] font-sans bg-gray-200 text-gray-700 rounded-md px-1.5 py-0.5">
+                            Index {inspectPairingIndex + 1}/{currentInspectRequest.plates.length}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            onClick={() => handleGateAction(currentInspectRequest.id, 'gate_in', inspectPairingIndex)}
+                            disabled={!!currentInspectRequest.gate?.[inspectPairingIndex]?.in}
+                            className="flex items-center justify-center gap-2 bg-[#10b981] hover:bg-[#059669] disabled:opacity-55 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>{isAr ? 'تسجيل دخول الزائر' : 'Register Check-In'}</span>
+                          </button>
+                          <button
+                            onClick={() => handleGateAction(currentInspectRequest.id, 'gate_out', inspectPairingIndex)}
+                            disabled={!currentInspectRequest.gate?.[inspectPairingIndex]?.in || !!currentInspectRequest.gate?.[inspectPairingIndex]?.out}
+                            className="flex items-center justify-center gap-2 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 disabled:opacity-55 font-bold py-2.5 px-4 rounded-xl text-xs transition cursor-pointer"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>{isAr ? 'إخلاء الموقف بعد المغادرة' : 'Release Stall'}</span>
+                          </button>
+                        </div>
+                        
+                        <div className="text-[10px] text-gray-500 flex justify-between font-mono pt-1">
+                          <span>
+                            In: {currentInspectRequest.gate?.[inspectPairingIndex]?.in 
+                              ? new Date(currentInspectRequest.gate[inspectPairingIndex].in!).toLocaleTimeString(isAr ? 'ar-QA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) 
+                              : '—'}
+                          </span>
+                          <span>
+                            Out: {currentInspectRequest.gate?.[inspectPairingIndex]?.out 
+                              ? new Date(currentInspectRequest.gate[inspectPairingIndex].out!).toLocaleTimeString(isAr ? 'ar-QA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) 
+                              : '—'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 7. Decision Making & Actions Controls Section */}
+                {(user?.role === 'admin' || user?.role === 'security') && (
+                  <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-3 animate-fade-in">
+                    {currentInspectRequest.status === 'submitted' && (
+                      <div className="space-y-3">
+                        <div className="text-xs text-gray-400 font-bold">{t('act_action', lang)} (Stage 1)</div>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            onClick={() => handleAction(currentInspectRequest.id, 'endorse')}
+                            className="bg-[#8A1538] hover:bg-[#5E0E26] text-white text-xs font-bold py-2.5 px-5 rounded-xl transition cursor-pointer flex-1"
+                          >
+                            ✅ {t('act_endorse', lang)}
+                          </button>
+                          <button 
+                            onClick={() => handleAction(currentInspectRequest.id, 'reject')}
+                            className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 px-5 rounded-xl transition cursor-pointer"
+                          >
+                            ✕ {t('act_reject', lang)}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {currentInspectRequest.status === 'endorsed' && (
+                      <div className="space-y-3">
+                        <div className="text-xs text-gray-400 font-bold">{t('act_action', lang)} (Stage 2)</div>
+                        
+                        <div className="space-y-2">
+                          <label className="text-xs font-semibold text-gray-700 block">{t('hdr_spot', lang)} ({currentInspectRequest.plates.length} {t('sec_cars', lang)})</label>
+                          <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto bg-gray-50 p-2.5 rounded-xl border border-gray-100">
+                            {SPOTS.filter(s => !(settings.oosSpots || []).includes(s)).map(s => {
+                              const isAllocated = allocatedSpotsInput.includes(s);
+                              return (
+                                <button
+                                  key={s}
+                                  onClick={() => {
+                                    const next = [...allocatedSpotsInput];
+                                    const idx = next.indexOf(s);
+                                    if (idx !== -1) {
+                                      next.splice(idx, 1);
+                                    } else if (next.length < currentInspectRequest.plates.length) {
+                                      next.push(s);
+                                    }
+                                    setAllocatedSpotsInput(next);
+                                  }}
+                                  className={`py-1 px-2 rounded-lg font-mono text-xs border transition cursor-pointer ${isAllocated ? 'bg-[#8A1538] text-white border-[#8A1538]' : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-200'}`}
+                                >
+                                  {s}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-2">
+                          <button 
+                            onClick={() => handleAction(currentInspectRequest.id, 'allocate', allocatedSpotsInput)}
+                            disabled={allocatedSpotsInput.length < currentInspectRequest.plates.length}
+                            className="bg-[#10b981] hover:bg-[#059669] disabled:opacity-40 text-white text-xs font-bold py-2.5 px-5 rounded-xl transition cursor-pointer flex-1"
+                          >
+                            ✅ {t('act_reserve', lang)} ({allocatedSpotsInput.length}/{currentInspectRequest.plates.length})
+                          </button>
+                          <button 
+                            onClick={() => handleAutoAllocate(currentInspectRequest.id)}
+                            className="bg-[#B8945A] hover:bg-[#9E7B44] text-white text-xs font-bold py-2.5 px-5 rounded-xl transition cursor-pointer"
+                          >
+                            ⚡ {t('wait_assign', lang)}
+                          </button>
+                          <button 
+                            onClick={() => handleAction(currentInspectRequest.id, 'reject')}
+                            className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 px-5 rounded-xl transition cursor-pointer"
+                          >
+                            ✕ {t('act_reject', lang)}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 8. Utility Request Controls Row */}
+                <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-4 shadow-sm flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => {
+                      setClonedRequest(currentInspectRequest);
+                      setActiveView('new');
+                      setSelectedRequestId(null);
+                    }}
+                    className="flex items-center justify-center gap-1.5 bg-[#FAF8F5] hover:bg-slate-100 border border-gray-200 text-gray-700 py-2 px-4 rounded-xl text-xs font-bold transition cursor-pointer flex-1"
+                  >
+                    <Copy className="w-4 h-4 text-[#8A1538]" />
+                    <span>{isAr ? 'نسخ طلب جديد' : 'Copy New Request'}</span>
+                  </button>
+                  
+                  <button
+                    onClick={() => handleArchiveRequest(currentInspectRequest.id, !currentInspectRequest.archived)}
+                    className="flex items-center justify-center gap-1.5 bg-[#FAF8F5] hover:bg-slate-100 border border-gray-200 text-gray-700 py-2 px-4 rounded-xl text-xs font-bold transition cursor-pointer flex-1"
+                  >
+                    <Archive className="w-4 h-4 text-[#8A1538]" />
+                    <span>{currentInspectRequest.archived ? (isAr ? 'إلغاء الأرشفة' : 'Unarchive') : (isAr ? 'أرشفة' : 'Archive')}</span>
+                  </button>
+
+                  {user?.role === 'admin' && (
+                    <button
+                      onClick={() => {
+                        if (confirm(isAr ? 'هل أنت متأكد من حذف هذا الحجز نهائياً؟' : 'Are you sure you want to delete this request permanently?')) {
+                          handleAction(currentInspectRequest.id, 'delete');
+                        }
+                      }}
+                      className="flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 py-2 px-4 rounded-xl text-xs font-bold transition cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>{isAr ? 'حذف الطلب' : 'Delete'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* 9. Add Internal Note Textarea Section */}
+                <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-3">
+                  <h3 className="font-bold text-sm text-[#8A1538] border-b border-gray-100 pb-2 flex items-center gap-2">
+                    📝 {isAr ? 'إضافة ملاحظة داخلية' : 'Add Internal Note'}
+                  </h3>
+                  
+                  <div className="space-y-3">
+                    <textarea
+                      value={newNoteText}
+                      onChange={(e) => setNewNoteText(e.target.value)}
+                      placeholder={isAr ? 'اكتب ملاحظة للفريق الداخلي...' : 'Write an internal note for the team...'}
+                      className="w-full h-24 p-3 rounded-xl border border-gray-200 focus:border-[#8A1538] focus:ring-1 focus:ring-[#8A1538] text-xs text-gray-800 outline-none resize-none bg-gray-50/30 text-right"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        onClick={async () => {
+                          if (!newNoteText.trim()) return;
+                          setIsSavingNote(true);
+                          try {
+                            const actorName = user?.name || user?.username || 'System';
+                            const actorRole = user?.role || 'host';
+                            await api.addRequestNote(currentInspectRequest.id, newNoteText, actorName, actorRole);
+                            setNewNoteText('');
+                            await refreshData();
+                            alert(isAr ? 'تم حفظ الملاحظة بنجاح' : 'Note saved successfully');
+                          } catch (e: any) {
+                            alert(e.message || 'Failed to save note');
+                          } finally {
+                            setIsSavingNote(false);
+                          }
+                        }}
+                        disabled={isSavingNote || !newNoteText.trim()}
+                        className="bg-[#8A1538] hover:bg-[#5E0E26] disabled:opacity-40 text-white font-bold py-2 px-6 rounded-xl text-xs transition duration-150 cursor-pointer shadow-sm"
+                      >
+                        {isSavingNote ? (isAr ? 'جاري الإرسال...' : 'Sending...') : (isAr ? 'إرسال' : 'Send')}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 10. Audit logs timeline */}
+                <div className="bg-white border border-[#E8D9BB]/40 rounded-[22px] p-5 shadow-sm space-y-4">
+                  <h3 className="font-bold text-sm text-[#8A1538] border-b border-gray-100 pb-2 flex items-center gap-2">
+                    📜 {isAr ? 'سجل الإجراءات' : 'Action History Log'}
+                  </h3>
+                  
+                  <div className="space-y-4 max-h-60 overflow-y-auto pr-1">
+                    {currentInspectRequest.log && currentInspectRequest.log.length > 0 ? (
+                      currentInspectRequest.log.slice().reverse().map((entry, idx) => {
+                        const logDate = entry.t ? new Date(entry.t).toLocaleString(isAr ? 'ar-QA' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+                        return (
+                          <div key={idx} className="flex gap-3 text-xs leading-relaxed text-right">
+                            <div className="relative flex flex-col items-center flex-shrink-0">
+                              <div className={`w-3 h-3 rounded-full border-2 border-white shadow-sm flex-shrink-0 ${entry.type === 'done' ? 'bg-emerald-500' : entry.type === 'bad' ? 'bg-rose-500' : entry.type === 'note' ? 'bg-amber-500' : 'bg-blue-500'}`} />
+                              {idx !== currentInspectRequest.log.length - 1 && (
+                                <div className="w-0.5 h-full bg-gray-100 mt-1" />
+                              )}
+                            </div>
+                            <div className="flex-1 pb-1">
+                              <div className="font-bold text-gray-800">{entry.w}</div>
+                              {entry.text && (
+                                <div className="text-gray-600 bg-gray-50/50 p-2 rounded-lg border border-gray-100/50 mt-1 text-[11px] text-right">
+                                  {entry.text}
+                                </div>
+                              )}
+                              <div className="text-[10px] text-gray-400 mt-0.5 flex items-center gap-2">
+                                <span>{logDate}</span>
+                                {entry.who && (
+                                  <>
+                                    <span>•</span>
+                                    <span className="font-medium text-gray-500">{entry.who}</span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="text-center text-xs text-gray-400 py-4">
+                        {isAr ? 'لا توجد إجراءات مسجلة بعد' : 'No recorded actions yet'}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      </div>
+
+      {/* Persistent warning banner in open mode */}
+      {authMode === 'open' && (
+        <div className="bg-amber-50 border-t border-amber-200 px-6 py-2.5 flex items-center justify-between text-right text-xs font-bold text-amber-800 z-50 shadow-md">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 animate-pulse flex-shrink-0" />
+            <span>
+              {isAr 
+                ? 'تنبيه أمني: النظام يعمل حالياً بوضع التطوير المفتوح الكاشف للصلاحيات (Passwordless Dev Mode). يرجى عدم استخدامه في البيئات الإنتاجية.' 
+                : 'Security Alert: System is currently running in Open Development Mode (Passwordless Role Selection). Do not use this in production.'}
+            </span>
+          </div>
+          <span className="text-[9px] bg-amber-200/50 text-amber-900 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider font-sans">
+            {isAr ? 'بيئة تطوير نشطة' : 'Dev Environment'}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}

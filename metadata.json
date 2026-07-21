@@ -1,0 +1,6 @@
+{
+  "name": "Visitor Parking Reservation System",
+  "description": "An advanced full-stack visitor parking reservation system for the Ministry of Labour featuring approval workflows, real-time spot tracking, and QR security gate management.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
